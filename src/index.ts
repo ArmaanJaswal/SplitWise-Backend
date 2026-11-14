@@ -2,7 +2,7 @@ import "dotenv/config"
 import express from "express";
 import cookieParser from "cookie-parser";
 import authRoutes from './routes/authRoutes'
-import groupRoutes from './middleware/groupRoutes'
+import groupRoutes from './routes/groupRoutes'
 
 const app = express();
 
@@ -14,7 +14,7 @@ app.get("/",(req,res)=>{
 })
 
 app.use("/api/v1/auth",authRoutes);
-app.use("/api/v1",groupRoutes);
+app.use("/api/v1/groups",groupRoutes);
 
 app.listen(process.env.PORT,()=>{
     console.log(`App is running on port ${process.env.PORT}`)

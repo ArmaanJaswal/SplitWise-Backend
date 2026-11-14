@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken"
 import JWT_SECRET from "../config/env";
 import { stringToToken } from "typescript/unstable/ast";
 import cookieParser from "cookie-parser";
+import { authMiddleware } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
@@ -96,32 +97,17 @@ router.post("/login",async (req:Request<{},{},LoginData>,res:Response)=>{
 })
 
 
-router.get("/me",async(req:Request<{},{},getMeData>,res:Response)=>{
+router.get("/me",authMiddleware,async(req:Request<{},{},getMeData>,res:Response)=>{
     try{
-        const token = req.headers.authorization?.split(" ")[1];
+       const userId = req.userId;
 
-        if(!token){
-            return res.status(401).json({message:"Token Missing"});
-        }
+       const userFound = await db.orm.public.User.where({id:userId}).first();
 
-        let decoded: {userId:number};
-        try{
-            decoded= jwt.verify(token,JWT_SECRET) as {userId:number};
-        }catch{
-            return res.status(401).json({message:"Invalid or Expired Token"});
-        }
+       if(!userFound){
+        return res.status(400).json({message:"User is not logged In"});
+       }
 
-        const userDetails = await db.orm.public.User
-        .where({id:decoded.userId})
-        .first()
-
-        if(!userDetails){
-            return res.status(404).json({message:"User does not exist"});
-        }
-
-
-        return res.status(200).json({message:"User details found ",id:userDetails.id,name:userDetails.name, email:userDetails.email})
-
+       return res.status(200).json({message:"User fetched successfully",email:userFound.email});
 
     }catch(err){
         console.log("Error while fetching current user",err);
