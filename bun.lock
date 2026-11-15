@@ -21,6 +21,7 @@
         "@types/bun": "latest",
         "@types/node": "^26.6.6",
         "prisma": "^8.0.0-rc.33",
+        "typescript": "^7.0.2",
       },
       "peerDependencies": {
         "typescript": "^7",
